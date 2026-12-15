@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v232.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v233.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2252,7 +2252,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 232.0</div>
+          <div class="brand-sub" id="headerSub">Versión 233.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -4845,7 +4845,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 232.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 233.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -10448,8 +10448,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v232.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v232.0 · Error: sin espacio en almacenamiento'
+            ? `v233.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v233.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -10997,7 +10997,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v232.0 · Foto verificada en memoria' : 'v232.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v233.0 · Foto verificada en memoria' : 'v233.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12139,7 +12139,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v232.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v233.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12385,7 +12385,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Diagnóstico de almacenamiento (v232.0)</div>
+                <div class="note-label">Diagnóstico de almacenamiento (v233.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
@@ -12413,8 +12413,8 @@
                   Última copia: <strong>${state.settings.lastBackupAt ? formatNumericDMY(state.settings.lastBackupAt) : 'Sin registrar'}</strong>
                 </div>
                 <div style="display:flex; flex-direction:column; gap:8px;">
-                  <button type="button" class="sm success" id="shareWaBackupBtn" style="width:100%; min-height:40px; justify-content:center; font-weight:700;"><svg class="wa-official-icon" width="16" height="16" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#25D366"/><path fill="#FFFFFF" d="M23.1 19.3c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-1 .5-.3.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5z"/></svg> Enviar copia por WhatsApp</button>
-                  <button type="button" class="sm" id="exportJsonBtn" style="width:100%; min-height:40px; justify-content:center; font-weight:700;">💾 Descargar copia completa</button>
+                  <button type="button" class="sm success" id="shareWaBackupBtn" style="width:100%; min-height:40px; justify-content:center; font-weight:700;"><svg class="wa-official-icon" width="16" height="16" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#25D366"/><path fill="#FFFFFF" d="M23.1 19.3c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-1 .5-.3.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5z"/></svg> Enviar copia de seguridad por WhatsApp</button>
+                  <button type="button" class="sm" id="exportJsonBtn" style="width:100%; min-height:40px; justify-content:center; font-weight:700;">💾 Descargar copia de seguridad en este móvil</button>
                   <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                     <button type="button" class="sm" id="importJsonBtn" style="width:100%; min-height:40px; justify-content:center;">📥 Importar copia</button>
                     <button type="button" class="sm" id="resetDemoBtn" style="width:100%; min-height:40px; justify-content:center;">🧪 Restaurar ejemplo</button>
@@ -13032,7 +13032,7 @@
           document.getElementById('shareWaBackupBtn')?.addEventListener('click', () => {
             const st = getCurrentQuantifiedStats();
             openBackupActionConfirmModal({
-              title: '📲 Enviar copia por WhatsApp',
+              title: '📲 Enviar copia de seguridad por WhatsApp',
               dangerTitle: '',
               dangerBullets: [],
               safeTitle: 'Sin pérdida de datos · Se exportará todo esto:',
@@ -13054,7 +13054,7 @@
           document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
             const st = getCurrentQuantifiedStats();
             openBackupActionConfirmModal({
-              title: '💾 Descargar copia completa',
+              title: '💾 Descargar copia de seguridad en este móvil',
               dangerTitle: '',
               dangerBullets: [],
               safeTitle: 'Sin pérdida de datos · Contenido del respaldo:',
