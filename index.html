@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v223.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v230.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2252,7 +2252,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 223.0</div>
+          <div class="brand-sub" id="headerSub">Versión 230.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -3633,8 +3633,10 @@
       showToast(includeMedia ? 'Preparando copia completa...' : 'Preparando copia ligera...');
       const payload = await buildFullBackupPayload(includeMedia);
       const todayStr = toDateStr(new Date());
-      const suffix = includeMedia ? 'completa' : 'ligera';
-      const fileName = `marc-cuts-copia-${suffix}-${todayStr}.json`;
+      const dateES = todayStr.split('-').reverse().join('-');
+      const fileName = includeMedia
+        ? `Datos Marc Cuts a fecha ${dateES} copia de seguridad.json`
+        : `Datos Marc Cuts a fecha ${dateES} copia de seguridad ligera.json`;
       const jsonStr = JSON.stringify(payload);
       const blob = new Blob([jsonStr], { type: 'application/json' });
 
@@ -4844,7 +4846,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 223.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 230.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -6347,20 +6349,44 @@
                   const dayHeaderLabel = ds === todayStr
                     ? `Hoy, ${formatDayAndMonthEs(ds)}`
                     : formatWeekdayAndMonthEs(ds);
-                  const apptsLinesHtml = appts.length
-                    ? `<div style="display:flex; flex-direction:column; gap:3px;">
-                        ${appts
-                          .map(
-                            (a) => `<div class="xs muted"><strong style="color:${a.isWalkIn ? 'var(--accent)' : 'var(--text)'};">${escapeHtml(a.isWalkIn ? 'walk-in' : a.time)}</strong> ${escapeHtml(getClient(a.clientId).name)}</div>`
-                          )
-                          .join('')}
-                      </div>`
-                    : `<div class="xs muted">Sin citas agendadas</div>`;
-                  const huecosLineHtml = isFutureOrToday
-                    ? `<div class="xs" style="color:#7dd3fc;">
-                        Huecos: ${!sched.enabled ? 'Sin horario disponible' : slots.length ? slots.map((s) => `${s.start}-${s.end}`).join(', ') : 'Completo'}
-                      </div>`
-                    : '';
+                  const timelineItems = [];
+                  appts.forEach((a) => {
+                    timelineItems.push({
+                      kind: 'appt',
+                      sortMin: a.isWalkIn ? 9999 : parseMin(a.time),
+                      appt: a
+                    });
+                  });
+                  if (isFutureOrToday && sched.enabled && slots.length) {
+                    slots.forEach((s) => {
+                      timelineItems.push({
+                        kind: 'slot',
+                        sortMin: parseMin(s.start),
+                        slot: s
+                      });
+                    });
+                  }
+                  timelineItems.sort((x, y) => x.sortMin - y.sortMin);
+
+                  let bodyLinesHtml = '';
+                  if (timelineItems.length) {
+                    const rows = timelineItems.map((item) => {
+                      if (item.kind === 'appt') {
+                        const a = item.appt;
+                        return `<div class="xs muted"><strong style="color:${a.isWalkIn ? 'var(--accent)' : 'var(--text)'};">${escapeHtml(a.isWalkIn ? 'walk-in' : a.time)}</strong> ${escapeHtml(getClient(a.clientId).name)}</div>`;
+                      }
+                      const s = item.slot;
+                      return `<div class="xs" style="color:#7dd3fc;"><strong>${escapeHtml(s.start)}</strong> Hueco libre (${s.minutes} min)</div>`;
+                    });
+                    if (isFutureOrToday && sched.enabled && !slots.length) {
+                      rows.push(`<div class="xs" style="color:#7dd3fc; opacity:0.85;">Completo</div>`);
+                    }
+                    bodyLinesHtml = `<div style="display:flex; flex-direction:column; gap:3px;">${rows.join('')}</div>`;
+                  } else if (isFutureOrToday && !sched.enabled) {
+                    bodyLinesHtml = `<div class="xs muted">Sin citas agendadas</div><div class="xs" style="color:#7dd3fc;">Sin horario disponible</div>`;
+                  } else {
+                    bodyLinesHtml = `<div class="xs muted">Sin citas agendadas</div>`;
+                  }
 
                   return `
                     <div ${ds === todayStr ? 'id="weekTodayCard"' : ''} class="week-day ${ds === todayStr ? 'today' : ''}" data-pick-day="${ds}">
@@ -6368,8 +6394,7 @@
                         <strong>${dayHeaderLabel}</strong>
                         <span class="badge ${appts.length ? 'amber' : 'green'}">${appts.length} cita${appts.length === 1 ? '' : 's'}</span>
                       </div>
-                      ${apptsLinesHtml}
-                      ${huecosLineHtml}
+                      ${bodyLinesHtml}
                     </div>
                   `;
                 }
@@ -10424,8 +10449,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v223.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v223.0 · Error: sin espacio en almacenamiento'
+            ? `v230.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v230.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -10973,7 +10998,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v223.0 · Foto verificada en memoria' : 'v223.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v230.0 · Foto verificada en memoria' : 'v230.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12104,12 +12129,18 @@
               icon: '🛡️',
               title: 'Seguridad y datos',
               sub: `${pinStatusText} · Diagnóstico, contactos y backup`
+            },
+            {
+              key: 'support',
+              icon: '💬',
+              title: 'Soporte y sugerencias',
+              sub: 'Ideas de mejora, dudas o contacto directo'
             }
           ];
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v223.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v230.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12355,7 +12386,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Diagnóstico de almacenamiento (v223.0)</div>
+                <div class="note-label">Diagnóstico de almacenamiento (v230.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
@@ -12379,27 +12410,54 @@
 
               <div class="note-box">
                 <div class="note-label">Copia de seguridad</div>
-                <div class="xs muted" style="margin-bottom:8px;">
+                <div class="xs muted" style="margin-bottom:10px;">
                   Última copia: <strong>${state.settings.lastBackupAt ? formatNumericDMY(state.settings.lastBackupAt) : 'Sin registrar'}</strong>
                 </div>
-                <div class="row" style="margin-bottom:8px;">
-                  <button type="button" class="sm success" id="shareWaBackupBtn"><svg class="wa-official-icon" width="16" height="16" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#25D366"/><path fill="#FFFFFF" d="M23.1 19.3c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-1 .5-.3.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5z"/></svg> Enviar copia por WhatsApp</button>
-                  <button type="button" class="sm" id="exportJsonBtn">Descargar copia completa</button>
-                </div>
-                <div class="row">
-                  <label class="sm" style="margin:0; cursor:pointer; background:var(--surface-2); padding:6px 10px; border-radius:9px; border:1px solid var(--border);">
-                    Importar copia
-                    <input type="file" accept="application/json,.json" id="importJsonInput" style="display:none;" />
-                  </label>
-                  <button type="button" class="sm" id="resetDemoBtn">Restaurar ejemplo</button>
-                  <button type="button" class="sm danger-soft" id="startFreshBtn">🧹 Empezar de cero</button>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <button type="button" class="sm success" id="shareWaBackupBtn" style="width:100%; min-height:40px; justify-content:center; font-weight:700;"><svg class="wa-official-icon" width="16" height="16" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#25D366"/><path fill="#FFFFFF" d="M23.1 19.3c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-1 .5-.3.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5z"/></svg> Enviar copia por WhatsApp</button>
+                  <button type="button" class="sm" id="exportJsonBtn" style="width:100%; min-height:40px; justify-content:center; font-weight:700;">💾 Descargar copia completa</button>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <button type="button" class="sm" id="importJsonBtn" style="width:100%; min-height:40px; justify-content:center;">📥 Importar copia</button>
+                    <button type="button" class="sm" id="resetDemoBtn" style="width:100%; min-height:40px; justify-content:center;">🧪 Restaurar ejemplo</button>
+                  </div>
+                  <input type="file" accept="application/json,.json" id="importJsonInput" style="display:none;" />
+                  <div style="border-top:1px solid var(--border); padding-top:8px; margin-top:2px;">
+                    <button type="button" class="sm danger-soft" id="startFreshBtn" style="width:100%; min-height:40px; justify-content:center; font-weight:700;">🧹 Empezar de cero</button>
+                  </div>
                 </div>
               </div>
             </section>
           `;
+        } else if (activeSettingsSection === 'support') {
+          subTitle = '💬 Soporte y sugerencias';
+          subBodyHtml = `
+            <section class="card" style="padding:14px; display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <div class="xs muted" style="font-weight:700; margin-bottom:7px;">¿De qué se trata? (opcional)</div>
+                <div id="supportTagGroup" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:7px;">
+                  <button type="button" class="dur-chip active" data-support-tag="💡 Nueva idea" style="font-size:11.5px; padding:7px 4px; white-space:nowrap;">💡 Nueva idea</button>
+                  <button type="button" class="dur-chip" data-support-tag="🐞 Reportar fallo" style="font-size:11.5px; padding:7px 4px; white-space:nowrap;">🐞 Reportar fallo</button>
+                  <button type="button" class="dur-chip" data-support-tag="❓ Duda / Ayuda" style="font-size:11.5px; padding:7px 4px; white-space:nowrap;">❓ Duda / Ayuda</button>
+                </div>
+              </div>
+
+              <label>
+                Cuéntame qué necesitas o qué te gustaría mejorar
+                <textarea id="supportMessageInput" rows="4" placeholder="Ej. Me gustaría que en la agenda se pudiera..."></textarea>
+              </label>
+
+              <button type="button" class="success" id="sendSupportWaBtn" style="width:100%; min-height:46px; font-size:14px; font-weight:800;">
+                <svg class="wa-official-icon" width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#25D366"/><path fill="#FFFFFF" d="M23.1 19.3c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-1 .5-.3.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5z"/></svg>
+                Enviar por WhatsApp
+              </button>
+            </section>
+            <div class="row" style="justify-content:flex-end; margin-top:4px;">
+              <button type="button" class="ghost" id="backFromSupportBtn">Volver</button>
+            </div>
+          `;
         }
 
-        const showSubFooterActions = activeSettingsSection !== 'services' && activeSettingsSection !== 'bonos' && activeSettingsSection !== 'availability';
+        const showSubFooterActions = activeSettingsSection !== 'services' && activeSettingsSection !== 'bonos' && activeSettingsSection !== 'availability' && activeSettingsSection !== 'support';
         const headerClass = activeSettingsSection === 'services' ? 'modal-sticky-header' : 'between';
         openSettingsModalView(`
           <div class="${headerClass}">
@@ -12920,24 +12978,108 @@
             showToast(rawPin ? 'PIN actualizado' : 'PIN desactivado');
           });
 
+          function openBackupActionConfirmModal({ title, dangerTitle, dangerBullets, safeTitle, safeBullets, confirmLabel, confirmBtnClass, onAccept }) {
+            openSettingsModalView(`
+              <div class="between">
+                <div class="card-title">${title}</div>
+                <button type="button" class="sm" id="closeBackupConfirmBtn" style="flex-shrink:0; white-space:nowrap;">✕ Cerrar</button>
+              </div>
+              <div class="note-box" style="display:flex; flex-direction:column; gap:8px;">
+                ${
+                  dangerBullets && dangerBullets.length
+                    ? `<div>
+                        <div class="small" style="font-weight:700; margin-bottom:4px; color:#fca5a5;">${dangerTitle}</div>
+                        ${dangerBullets.map((b) => `<div class="xs muted">• ${b}</div>`).join('')}
+                      </div>`
+                    : ''
+                }
+                ${
+                  safeBullets && safeBullets.length
+                    ? `<div>
+                        <div class="small" style="font-weight:700; margin-bottom:4px; color:#4ade80;">${safeTitle}</div>
+                        ${safeBullets.map((b) => `<div class="xs muted">• ${b}</div>`).join('')}
+                      </div>`
+                    : ''
+                }
+              </div>
+              <div class="row" style="justify-content:flex-end;">
+                <button type="button" class="ghost" id="cancelBackupConfirmBtn">Cancelar</button>
+                <button type="button" class="${confirmBtnClass || 'primary'}" id="acceptBackupConfirmBtn">${confirmLabel || 'Aceptar'}</button>
+              </div>
+            `);
+
+            document.getElementById('closeBackupConfirmBtn')?.addEventListener('click', () => {
+              renderSheetContent();
+            });
+            document.getElementById('cancelBackupConfirmBtn')?.addEventListener('click', () => {
+              renderSheetContent();
+            });
+            document.getElementById('acceptBackupConfirmBtn')?.addEventListener('click', async () => {
+              if (typeof onAccept === 'function') {
+                await onAccept();
+              }
+            });
+          }
+
+          function getCurrentQuantifiedStats() {
+            const clientsCount = (state.clients || []).length;
+            const apptsCount = (state.appointments || []).length;
+            const cutsCount = (state.completedCuts || []).length;
+            const mediaCount = (state.clients || []).reduce((acc, c) => acc + (Array.isArray(c.photos) ? c.photos.length : 0), 0);
+            const activeBonosCount = (state.clients || []).filter((c) => c && c.bono && c.bono.active && getBonoRemaining(c) > 0).length;
+            return { clientsCount, apptsCount, cutsCount, mediaCount, activeBonosCount };
+          }
+
           document.getElementById('shareWaBackupBtn')?.addEventListener('click', () => {
-            shareOrDownloadBackup(true);
+            const st = getCurrentQuantifiedStats();
+            openBackupActionConfirmModal({
+              title: '📲 Enviar copia por WhatsApp',
+              dangerTitle: '',
+              dangerBullets: [],
+              safeTitle: 'Sin pérdida de datos · Se exportará todo esto:',
+              safeBullets: [
+                `No se borra ni modifica ningún dato de tu teléfono.`,
+                `Clientes incluidos: <strong>${st.clientsCount}</strong> (${st.activeBonosCount} con bono activo).`,
+                `Citas en agenda: <strong>${st.apptsCount}</strong> · Histórico de cortes: <strong>${st.cutsCount}</strong>.`,
+                `Fotos y vídeos en galería: <strong>${st.mediaCount}</strong> archivos.`,
+                `Se abrirá WhatsApp para enviártelo a tu propio chat.`
+              ],
+              confirmLabel: 'Aceptar',
+              confirmBtnClass: 'success',
+              onAccept: () => {
+                shareOrDownloadBackup(true);
+              }
+            });
           });
 
-          document.getElementById('exportJsonBtn')?.addEventListener('click', async () => {
-            showToast('Generando archivo de respaldo...');
-            const payload = await buildFullBackupPayload(true);
-            const todayStr = toDateStr(new Date());
-            state.settings.lastBackupAt = todayStr;
-            saveState();
-            const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `marc-cuts-backup-${todayStr}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Copia completa descargada');
+          document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
+            const st = getCurrentQuantifiedStats();
+            openBackupActionConfirmModal({
+              title: '💾 Descargar copia completa',
+              dangerTitle: '',
+              dangerBullets: [],
+              safeTitle: 'Sin pérdida de datos · Contenido del respaldo:',
+              safeBullets: [
+                `No se borra ni modifica ningún dato actual del teléfono.`,
+                `Clientes guardados: <strong>${st.clientsCount}</strong> (${st.activeBonosCount} con bono activo).`,
+                `Citas en agenda: <strong>${st.apptsCount}</strong> · Histórico de cortes: <strong>${st.cutsCount}</strong>.`,
+                `Fotos y vídeos en galería: <strong>${st.mediaCount}</strong> archivos + toda tu configuración.`,
+                `Se guardará en Descargas como <code>Datos Marc Cuts a fecha DD-MM-AAAA copia de seguridad.json</code>.`
+              ],
+              confirmLabel: 'Aceptar',
+              confirmBtnClass: 'primary',
+              onAccept: async () => {
+                showToast('Generando archivo de respaldo...');
+                const payload = await buildFullBackupPayload(true);
+                const todayStr = toDateStr(new Date());
+                state.settings.lastBackupAt = todayStr;
+                saveState();
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                triggerBackupFileDownload(blob, `Datos Marc Cuts a fecha ${todayStr.split('-').reverse().join('-')} copia de seguridad.json`);
+                renderSheetContent();
+                showToast('Copia completa descargada');
+              }
+            });
           });
 
           document.getElementById('importVcfInput')?.addEventListener('change', (e) => {
@@ -12961,6 +13103,74 @@
             reader.readAsText(file);
           });
 
+          document.getElementById('importJsonBtn')?.addEventListener('click', () => {
+            const st = getCurrentQuantifiedStats();
+
+            openSettingsModalView(`
+              <div class="between">
+                <div class="card-title">📥 Importar copia de seguridad</div>
+                <button type="button" class="sm" id="closeImportConfirmBtn" style="flex-shrink:0; white-space:nowrap;">✕ Cerrar</button>
+              </div>
+              <div class="note-box" style="display:flex; flex-direction:column; gap:8px;">
+                <div>
+                  <div class="small" style="font-weight:700; margin-bottom:4px; color:#fca5a5;">⚠️ Se perderán y sobrescribirán todos tus datos actuales:</div>
+                  <div class="xs muted">• Se borrarán <strong>${st.clientsCount} clientes</strong> (${st.activeBonosCount} bonos activos).</div>
+                  <div class="xs muted">• Se borrarán <strong>${st.apptsCount} citas</strong> y <strong>${st.cutsCount} cortes</strong> del historial.</div>
+                  <div class="xs muted">• Se borrarán <strong>${st.mediaCount} fotos/vídeos</strong> de la galería actual.</div>
+                  <div class="xs muted" style="margin-top:4px;">Todo ello será reemplazado por el archivo <code>.json</code> que elijas a continuación.</div>
+                </div>
+                <div style="border-top:1px solid var(--border); padding-top:8px;">
+                  <div class="small" style="font-weight:700; margin-bottom:4px; color:#fbbf24;">🛡️ ¿Quieres hacer una copia de seguridad antes?</div>
+                  <div class="xs muted" style="margin-bottom:8px;">Guarda un respaldo de tu estado actual antes de importar otro archivo.</div>
+                  <button type="button" class="sm primary" id="backupBeforeImportBtn" style="width:100%; min-height:38px; font-weight:800;">💾 Hacer copia de seguridad antes</button>
+                </div>
+              </div>
+              <div class="row" style="justify-content:flex-end; gap:8px;">
+                <button type="button" class="ghost" id="cancelImportConfirmBtn">Cancelar</button>
+                <button type="button" class="primary" id="acceptImportConfirmBtn">Aceptar y elegir archivo</button>
+              </div>
+            `);
+
+            document.getElementById('closeImportConfirmBtn')?.addEventListener('click', () => {
+              renderSheetContent();
+            });
+            document.getElementById('cancelImportConfirmBtn')?.addEventListener('click', () => {
+              renderSheetContent();
+            });
+            document.getElementById('backupBeforeImportBtn')?.addEventListener('click', async () => {
+              const btn = document.getElementById('backupBeforeImportBtn');
+              if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Generando copia completa...';
+              }
+              try {
+                const payload = await buildFullBackupPayload(true);
+                const todayStr = toDateStr(new Date());
+                state.settings.lastBackupAt = todayStr;
+                saveState();
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                triggerBackupFileDownload(blob, `Datos Marc Cuts a fecha ${todayStr.split('-').reverse().join('-')} copia de seguridad.json`);
+                showToast('Copia de seguridad descargada');
+                if (btn) {
+                  btn.disabled = false;
+                  btn.textContent = '✓ Copia guardada (descargar otra)';
+                }
+              } catch {
+                showToast('No se pudo generar la copia');
+                if (btn) {
+                  btn.disabled = false;
+                  btn.textContent = '💾 Hacer copia de seguridad antes';
+                }
+              }
+            });
+            document.getElementById('acceptImportConfirmBtn')?.addEventListener('click', () => {
+              renderSheetContent();
+              setTimeout(() => {
+                document.getElementById('importJsonInput')?.click();
+              }, 40);
+            });
+          });
+
           document.getElementById('importJsonInput')?.addEventListener('change', (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
@@ -12980,48 +13190,175 @@
                 hydrateMediaFromDB();
               } catch {
                 showToast('Archivo no válido');
+              } finally {
+                e.target.value = '';
               }
             };
             reader.readAsText(file);
           });
 
-          document.getElementById('resetDemoBtn')?.addEventListener('click', async () => {
-            await clearAllMediaFromDB();
-            state = buildSeedData();
-            selectedClientId = null;
-            saveState();
-            closeModal();
-            showToast('Datos de ejemplo restaurados');
-            render();
+          document.getElementById('resetDemoBtn')?.addEventListener('click', () => {
+            const st = getCurrentQuantifiedStats();
+
+            openSettingsModalView(`
+              <div class="between">
+                <div class="card-title">🧪 Restaurar ejemplo de GitHub</div>
+                <button type="button" class="sm" id="closeDemoConfirmBtn" style="flex-shrink:0; white-space:nowrap;">✕ Cerrar</button>
+              </div>
+              <div class="note-box" style="display:flex; flex-direction:column; gap:8px;">
+                <div>
+                  <div class="small" style="font-weight:700; margin-bottom:4px; color:#fca5a5;">⚠️ Se perderán y machacarán todos tus datos actuales:</div>
+                  <div class="xs muted">• Se eliminarán <strong>${st.clientsCount} clientes</strong> (${st.activeBonosCount} bonos activos).</div>
+                  <div class="xs muted">• Se eliminarán <strong>${st.apptsCount} citas</strong> en agenda y <strong>${st.cutsCount} cortes</strong> del historial.</div>
+                  <div class="xs muted">• Se eliminarán <strong>${st.mediaCount} fotos y vídeos</strong> de la galería.</div>
+                  <div class="xs muted" style="margin-top:4px;">Se sustituirán por el archivo <code>demo.json</code> alojado en tu GitHub con todas sus fotos y datos de muestra.</div>
+                </div>
+                <div style="border-top:1px solid var(--border); padding-top:8px;">
+                  <div class="small" style="font-weight:700; margin-bottom:4px; color:#fbbf24;">🛡️ ¿Quieres hacer una copia de seguridad antes?</div>
+                  <div class="xs muted" style="margin-bottom:8px;">Te recomendamos guardar una copia completa en tu teléfono antes de cargar el ejemplo para poder recuperar tus datos después.</div>
+                  <button type="button" class="sm primary" id="backupBeforeDemoBtn" style="width:100%; min-height:38px; font-weight:800;">💾 Hacer copia de seguridad antes</button>
+                </div>
+              </div>
+              <div class="row" style="justify-content:flex-end; gap:8px;">
+                <button type="button" class="ghost" id="cancelDemoConfirmBtn">Cancelar</button>
+                <button type="button" class="danger-soft" id="acceptDemoConfirmBtn">Sí, cargar ejemplo</button>
+              </div>
+            `);
+
+            document.getElementById('closeDemoConfirmBtn')?.addEventListener('click', () => {
+              renderSheetContent();
+            });
+            document.getElementById('cancelDemoConfirmBtn')?.addEventListener('click', () => {
+              renderSheetContent();
+            });
+
+            document.getElementById('backupBeforeDemoBtn')?.addEventListener('click', async () => {
+              const btn = document.getElementById('backupBeforeDemoBtn');
+              if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Generando copia completa...';
+              }
+              try {
+                const payload = await buildFullBackupPayload(true);
+                const todayStr = toDateStr(new Date());
+                state.settings.lastBackupAt = todayStr;
+                saveState();
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                triggerBackupFileDownload(blob, `Datos Marc Cuts a fecha ${todayStr.split('-').reverse().join('-')} copia de seguridad.json`);
+                showToast('Copia de seguridad descargada');
+                if (btn) {
+                  btn.disabled = false;
+                  btn.textContent = '✓ Copia guardada (descargar otra)';
+                }
+              } catch {
+                showToast('No se pudo generar la copia');
+                if (btn) {
+                  btn.disabled = false;
+                  btn.textContent = '💾 Hacer copia de seguridad antes';
+                }
+              }
+            });
+
+            document.getElementById('acceptDemoConfirmBtn')?.addEventListener('click', async () => {
+              const acceptBtn = document.getElementById('acceptDemoConfirmBtn');
+              if (acceptBtn) {
+                acceptBtn.disabled = true;
+                acceptBtn.textContent = 'Descargando demo...';
+              }
+              try {
+                const resp = await fetch(`./demo.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+                if (!data || !Array.isArray(data.clients) || !Array.isArray(data.appointments)) {
+                  throw new Error('Formato demo inválido');
+                }
+                await restoreMediaFromBackupPayload(data);
+                state = normalizeState(data);
+                selectedClientId = null;
+                clientHistoryExpanded = false;
+                clientBonoUsesExpanded = false;
+                saveState();
+                closeModal();
+                showToast('Ejemplo de GitHub cargado con fotos');
+                render();
+                hydrateMediaFromDB();
+              } catch {
+                await clearAllMediaFromDB();
+                state = buildSeedData();
+                selectedClientId = null;
+                clientHistoryExpanded = false;
+                clientBonoUsesExpanded = false;
+                saveState();
+                closeModal();
+                showToast('No se encontró demo.json en GitHub · Cargado ejemplo local');
+                render();
+              }
+            });
           });
 
           document.getElementById('startFreshBtn')?.addEventListener('click', () => {
+            const st = getCurrentQuantifiedStats();
             openSettingsModalView(`
               <div class="between">
                 <div class="card-title">🧹 Empezar de cero</div>
                 <button type="button" class="sm" id="closeFreshConfirmBtn" style="flex-shrink:0; white-space:nowrap;">✕ Cerrar</button>
               </div>
-              <div class="note-box">
-                <div class="small" style="font-weight:700; margin-bottom:6px;">Se eliminarán todos los datos de prueba:</div>
-                <div class="xs muted">• Todos los clientes, bonos y fotos/vídeos de galería</div>
-                <div class="xs muted">• Todas las citas de la agenda e historial de cortes</div>
-                <div class="small" style="font-weight:700; margin-top:10px; margin-bottom:4px; color:#4ade80;">Se conservará tu configuración:</div>
-                <div class="xs muted">• Tipos de corte, precios y duraciones</div>
-                <div class="xs muted">• Horarios semanales, bonos predefinidos y radar</div>
+              <div class="note-box" style="display:flex; flex-direction:column; gap:8px;">
+                <div>
+                  <div class="small" style="font-weight:700; margin-bottom:4px; color:#fca5a5;">⚠️ Esta acción no se puede deshacer · Se perderán:</div>
+                  <div class="xs muted">• <strong>${st.clientsCount} clientes</strong> y <strong>${st.activeBonosCount} bonos activos</strong>.</div>
+                  <div class="xs muted">• <strong>${st.apptsCount} citas</strong> en agenda y <strong>${st.cutsCount} cortes</strong> del historial.</div>
+                  <div class="xs muted">• <strong>${st.mediaCount} fotos y vídeos</strong> guardados en galería.</div>
+                </div>
+                <div>
+                  <div class="small" style="font-weight:700; margin-bottom:4px; color:#4ade80;">✓ Se conservará tu configuración:</div>
+                  <div class="xs muted">• Servicios, precios, duraciones, horarios semanales, bonos predefinidos y radar.</div>
+                </div>
+                <div style="border-top:1px solid var(--border); padding-top:8px;">
+                  <div class="small" style="font-weight:700; margin-bottom:4px; color:#fbbf24;">🛡️ ¿Quieres hacer una copia de seguridad antes?</div>
+                  <div class="xs muted" style="margin-bottom:8px;">Guarda un respaldo completo antes de vaciar la agenda y la galería.</div>
+                  <button type="button" class="sm primary" id="backupBeforeFreshBtn" style="width:100%; min-height:38px; font-weight:800;">💾 Hacer copia de seguridad antes</button>
+                </div>
               </div>
-              <div class="row" style="justify-content:flex-end;">
+              <div class="row" style="justify-content:flex-end; gap:8px;">
                 <button type="button" class="ghost" id="cancelFreshConfirmBtn">Cancelar</button>
-                <button type="button" class="danger-soft" id="confirmFreshStartBtn">Sí, limpiar y empezar</button>
+                <button type="button" class="danger-soft" id="confirmFreshStartBtn">Aceptar y limpiar</button>
               </div>
             `);
 
-            document.getElementById('closeFreshConfirmBtn').addEventListener('click', () => {
+            document.getElementById('closeFreshConfirmBtn')?.addEventListener('click', () => {
               renderSheetContent();
             });
-            document.getElementById('cancelFreshConfirmBtn').addEventListener('click', () => {
+            document.getElementById('cancelFreshConfirmBtn')?.addEventListener('click', () => {
               renderSheetContent();
             });
-            document.getElementById('confirmFreshStartBtn').addEventListener('click', async () => {
+            document.getElementById('backupBeforeFreshBtn')?.addEventListener('click', async () => {
+              const btn = document.getElementById('backupBeforeFreshBtn');
+              if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Generando copia completa...';
+              }
+              try {
+                const payload = await buildFullBackupPayload(true);
+                const todayStr = toDateStr(new Date());
+                state.settings.lastBackupAt = todayStr;
+                saveState();
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                triggerBackupFileDownload(blob, `Datos Marc Cuts a fecha ${todayStr.split('-').reverse().join('-')} copia de seguridad.json`);
+                showToast('Copia de seguridad descargada');
+                if (btn) {
+                  btn.disabled = false;
+                  btn.textContent = '✓ Copia guardada (descargar otra)';
+                }
+              } catch {
+                showToast('No se pudo generar la copia');
+                if (btn) {
+                  btn.disabled = false;
+                  btn.textContent = '💾 Hacer copia de seguridad antes';
+                }
+              }
+            });
+            document.getElementById('confirmFreshStartBtn')?.addEventListener('click', async () => {
               await clearAllMediaFromDB();
               state.clients = [];
               state.appointments = [];
@@ -13036,6 +13373,43 @@
               showToast('Agenda limpia · Listo para empezar');
               render();
             });
+          });
+        } else if (activeSettingsSection === 'support') {
+          let selectedSupportTag = '💡 Nueva idea';
+          const tagBtns = Array.from(document.querySelectorAll('[data-support-tag]'));
+          tagBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const clickedTag = btn.dataset.supportTag || '';
+              if (selectedSupportTag === clickedTag) {
+                selectedSupportTag = '';
+                btn.classList.remove('active');
+              } else {
+                selectedSupportTag = clickedTag;
+                tagBtns.forEach((b) => b.classList.toggle('active', b === btn));
+              }
+            });
+          });
+
+          document.getElementById('backFromSupportBtn')?.addEventListener('click', () => {
+            activeSettingsSection = null;
+            renderSheetContent();
+          });
+
+          document.getElementById('sendSupportWaBtn')?.addEventListener('click', () => {
+            const rawText = (document.getElementById('supportMessageInput')?.value || '').trim();
+            if (!rawText) {
+              showToast('Escribe primero tu sugerencia o consulta');
+              document.getElementById('supportMessageInput')?.focus();
+              return;
+            }
+            const lines = ['Hola! Te escribo desde Marc-Cuts:'];
+            if (selectedSupportTag) {
+              lines.push(`[${selectedSupportTag}]`);
+            }
+            lines.push(`"${rawText}"`);
+            const waUrl = `https://wa.me/34661857522?text=${encodeURIComponent(lines.join('
+'))}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
           });
         }
       }
