@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v230.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v232.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2252,7 +2252,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 230.0</div>
+          <div class="brand-sub" id="headerSub">Versión 232.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -3385,7 +3385,6 @@
     let editedNoticeMessages = new Map();
     let clientHistoryExpanded = false;
     let clientBonoUsesExpanded = false;
-          clientBonoUsesExpanded = false;
     let activityRange = 'week';
     let activityWeekAnchor = null;
     let activitySelectedMonth = null;
@@ -4846,7 +4845,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 230.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 232.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -10449,8 +10448,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v230.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v230.0 · Error: sin espacio en almacenamiento'
+            ? `v232.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v232.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -10998,7 +10997,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v230.0 · Foto verificada en memoria' : 'v230.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v232.0 · Foto verificada en memoria' : 'v232.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12140,7 +12139,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v230.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v232.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12386,7 +12385,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Diagnóstico de almacenamiento (v230.0)</div>
+                <div class="note-label">Diagnóstico de almacenamiento (v232.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
@@ -13407,8 +13406,7 @@
               lines.push(`[${selectedSupportTag}]`);
             }
             lines.push(`"${rawText}"`);
-            const waUrl = `https://wa.me/34661857522?text=${encodeURIComponent(lines.join('
-'))}`;
+            const waUrl = `https://wa.me/34661857522?text=${encodeURIComponent(lines.join('\n'))}`;
             window.open(waUrl, '_blank', 'noopener,noreferrer');
           });
         }
@@ -14349,10 +14347,72 @@
       });
     })();
 
+    function showStartupRecoveryScreen(errMsg) {
+      const main = document.getElementById('mainView') || document.body;
+      main.innerHTML = `
+        <section class="card" style="margin:16px; border-color:rgba(239,68,68,0.5);">
+          <div class="card-title" style="color:#fca5a5;">⚠️ Recuperación de arranque · Marc Cuts</div>
+          <div class="small muted">La aplicación encontró un problema al cargar la vista inicial. Tus datos siguen guardados en la memoria del navegador.</div>
+          <div class="note-box" style="margin:8px 0;">
+            <div class="xs muted" style="word-break:break-word;">Detalle técnico: <code>${String(errMsg || 'Error de renderizado')}</code></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="primary" id="recClearSwBtn" style="width:100%;">🔄 Limpiar caché de versión y recargar</button>
+            <button type="button" class="sm" id="recExportRawBtn" style="width:100%;">💾 Descargar copia de emergencia (.json)</button>
+            <button type="button" class="sm danger-soft" id="recResetSeedBtn" style="width:100%;">🧪 Restablecer datos de ejemplo</button>
+          </div>
+        </section>
+      `;
+      document.getElementById('recClearSwBtn')?.addEventListener('click', async () => {
+        try {
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.unregister()));
+          }
+          if (typeof caches !== 'undefined') {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          }
+        } catch {}
+        window.location.href = window.location.pathname + '?v=' + Date.now();
+      });
+      document.getElementById('recExportRawBtn')?.addEventListener('click', () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_STORAGE_KEY) || '{}';
+          const blob = new Blob([raw], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Datos Marc Cuts emergencia ${toDateStr(new Date())}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch {}
+      });
+      document.getElementById('recResetSeedBtn')?.addEventListener('click', () => {
+        try {
+          state = buildSeedData();
+          saveState();
+        } catch {}
+        window.location.reload();
+      });
+    }
+
+    window.addEventListener('error', (ev) => {
+      const main = document.getElementById('mainView');
+      if (main && !main.innerHTML.trim()) {
+        showStartupRecoveryScreen(ev && ev.message ? ev.message : 'Error de ejecución');
+      }
+    });
+
     requestPersistentStorage();
-    initPinLock();
-    render();
-    hydrateMediaFromDB();
+    try {
+      initPinLock();
+      render();
+      hydrateMediaFromDB();
+    } catch (bootErr) {
+      console.error('Boot error:', bootErr);
+      showStartupRecoveryScreen(bootErr && bootErr.message ? bootErr.message : String(bootErr));
+    }
 
     setInterval(() => {
       updateNoticesBadge();
