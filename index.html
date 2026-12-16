@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v237.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v238.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2274,7 +2274,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 237.0</div>
+          <div class="brand-sub" id="headerSub">Versión 238.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -4909,7 +4909,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 237.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 238.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -8498,8 +8498,10 @@
         openWhatsApp(phone, msg);
       });
 
-      document.getElementById('detailIgDmBtn')?.addEventListener('click', () => {
-        if (activeClient) openInstagramDmComposerModal(activeClient);
+      document.getElementById('detailIgDmBtn')?.addEventListener('click', (e) => {
+        const cid = e.currentTarget?.dataset?.igClient || selectedClientId;
+        const cl = state.clients.find((x) => x.id === cid);
+        if (cl) openInstagramDmComposerModal(cl);
       });
 
             document.getElementById('toggleClientHistoryBtn')?.addEventListener('click', (e) => {
@@ -10512,8 +10514,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v237.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v237.0 · Error: sin espacio en almacenamiento'
+            ? `v238.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v238.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -10894,7 +10896,7 @@
             }
             ${
               client.instagram
-                ? `<button type="button" class="ig-dm-pill" id="editSheetIgDmBtn">DM ${escapeHtml(formatInstagramLabel(client.instagram))}</button>
+                ? `<button type="button" class="ig-dm-pill" id="editSheetIgDmBtn" data-ig-client="${client.id}">DM ${escapeHtml(formatInstagramLabel(client.instagram))}</button>
                    <a href="${escapeHtml(normalizeInstagramUrl(client.instagram))}" target="_blank" rel="noopener noreferrer" class="ig-profile-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg><span>Perfil</span></a>`
                 : `<span class="xs muted">Sin Instagram</span>`
             }
@@ -11061,7 +11063,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v237.0 · Foto verificada en memoria' : 'v237.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v238.0 · Foto verificada en memoria' : 'v238.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -11138,8 +11140,10 @@
           openWhatsApp(bEl.dataset.waPhone || '', `¡Hola ${firstName}! Soy Marc.`);
         });
 
-        document.getElementById('editSheetIgDmBtn')?.addEventListener('click', () => {
-          openInstagramDmComposerModal(client);
+        document.getElementById('editSheetIgDmBtn')?.addEventListener('click', (e) => {
+          const cid = e.currentTarget?.dataset?.igClient || client.id;
+          const latestClient = state.clients.find((x) => x.id === cid) || client;
+          openInstagramDmComposerModal(latestClient);
         });
 
         document.getElementById('editSheetBookBtn')?.addEventListener('click', () => {
@@ -12203,7 +12207,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v237.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v238.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12449,7 +12453,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v237.0)</div>
+                <div class="note-label">Datos de la aplicación (v238.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
@@ -14102,7 +14106,7 @@
           }
           ${
             client.instagram
-              ? `<button type="button" class="ig-dm-pill" id="popupIgDmBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg><span>DM</span></button>`
+              ? `<button type="button" class="ig-dm-pill" id="popupIgDmBtn" data-ig-client="${client.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg><span>DM</span></button>`
               : ''
           }
         </div>
@@ -14176,8 +14180,10 @@
         const firstName = (bEl.dataset.waName || 'ey').split(/\s+/)[0];
         openWhatsApp(bEl.dataset.waPhone || '', `¡Hola ${firstName}! Soy Marc.`);
       });
-      document.getElementById('popupIgDmBtn')?.addEventListener('click', () => {
-        openInstagramDmComposerModal(client);
+      document.getElementById('popupIgDmBtn')?.addEventListener('click', (e) => {
+        const cid = e.currentTarget?.dataset?.igClient || client.id;
+        const latestClient = state.clients.find((x) => x.id === cid) || client;
+        openInstagramDmComposerModal(latestClient);
       });
     }
 
