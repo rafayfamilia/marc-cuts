@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v233.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v234.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2252,7 +2252,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 233.0</div>
+          <div class="brand-sub" id="headerSub">Versión 234.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -4321,20 +4321,42 @@
       }
     }
 
-    async function openInstagramDM(instagramRaw, text = '') {
+    function triggerExternalUrlOpen(url) {
+      if (!url) return;
+      try {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function openInstagramDM(instagramRaw, text = '') {
       const handle = extractInstagramHandle(instagramRaw);
       const dmUrl = normalizeInstagramDmUrl(instagramRaw);
+      // Abrir enlace de forma síncrona dentro del gesto del usuario para evitar bloqueo de ventanas emergentes en PWA
+      triggerExternalUrlOpen(dmUrl);
       if (text && String(text).trim()) {
-        const copied = await copyTextToClipboard(text);
-        showToast(
-          copied
-            ? `Texto copiado · Pega el mensaje en el DM de @${handle || 'Instagram'}`
-            : `Abriendo DM de @${handle || 'Instagram'}...`
-        );
+        copyTextToClipboard(text)
+          .then((copied) => {
+            showToast(
+              copied
+                ? `Texto copiado · Pega el mensaje en el DM de @${handle || 'Instagram'}`
+                : `Abriendo DM de @${handle || 'Instagram'}...`
+            );
+          })
+          .catch(() => {
+            showToast(`Abriendo DM de @${handle || 'Instagram'}...`);
+          });
       } else {
         showToast(`Abriendo DM de @${handle || 'Instagram'}...`);
       }
-      window.open(dmUrl, '_blank', 'noopener,noreferrer');
     }
 
     function openInstagramDmComposerModal(client, initialText = '') {
@@ -4388,6 +4410,10 @@
         <div class="row">
           <button type="button" class="sm" id="copyIgDmOnlyBtn" style="flex:1;">📋 Copiar texto</button>
           <button type="button" class="sm ig-dm-btn" id="sendIgDmNowBtn" style="flex:2; font-weight:700;">Copiar y abrir DM</button>
+        </div>
+        <div class="between" style="padding-top:2px;">
+          <span class="xs muted">¿No abre el chat directo?</span>
+          <a href="${escapeHtml(normalizeInstagramUrl(client.instagram))}" target="_blank" rel="noopener noreferrer" class="ig-profile-pill" style="min-height:28px; padding:3px 10px; font-size:12px;">Abrir perfil @${escapeHtml(handle)} ↗</a>
         </div>
       `);
 
@@ -4845,7 +4871,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 233.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 234.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -10448,8 +10474,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v233.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v233.0 · Error: sin espacio en almacenamiento'
+            ? `v234.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v234.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -10997,7 +11023,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v233.0 · Foto verificada en memoria' : 'v233.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v234.0 · Foto verificada en memoria' : 'v234.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12139,7 +12165,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v233.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v234.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12385,7 +12411,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Diagnóstico de almacenamiento (v233.0)</div>
+                <div class="note-label">Diagnóstico de almacenamiento (v234.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
