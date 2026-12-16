@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marc-cuts-shell-v238';
+const CACHE_NAME = 'marc-cuts-shell-v239';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -10,8 +10,15 @@ const SHELL_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
-      .catch(() => {})
+      .then((cache) =>
+        Promise.all(
+          SHELL_ASSETS.map((asset) =>
+            fetch(asset, { cache: 'no-cache' })
+              .then((res) => (res && res.ok ? cache.put(asset, res) : null))
+              .catch(() => {})
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -26,8 +33,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const isNav = event.request.mode === 'navigate';
+  const req = isNav ? new Request(event.request.url, { cache: 'no-cache' }) : event.request;
   event.respondWith(
-    fetch(event.request)
+    fetch(req)
       .then((response) => {
         if (response && response.ok) {
           const copy = response.clone();
@@ -38,7 +47,7 @@ self.addEventListener('fetch', (event) => {
       .catch(() =>
         caches.match(event.request).then((cached) => {
           if (cached) return cached;
-          if (event.request.mode === 'navigate') {
+          if (isNav) {
             return caches.match('./index.html');
           }
           return undefined;

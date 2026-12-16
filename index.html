@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v238.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v239.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2225,6 +2225,7 @@
   <link rel="manifest" href="./manifest.json" />
   <script>
     window.forceAppUpdateNow = async function forceAppUpdateNow() {
+      const cleanPath = window.location.origin + window.location.pathname;
       try {
         if (typeof caches !== 'undefined' && caches.keys) {
           const keys = await caches.keys();
@@ -2234,9 +2235,15 @@
           const regs = await navigator.serviceWorker.getRegistrations();
           await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
         }
+        // Sobrescribir la caché HTTP de la URL raíz limpia y archivos base antes de recargar el WebAPK
+        const rootTargets = ['./', './index.html', './manifest.json', './sw.js'];
+        await Promise.all(
+          rootTargets.map((target) =>
+            fetch(target, { cache: 'reload', credentials: 'same-origin' }).catch(() => {})
+          )
+        );
       } catch {}
-      const cleanPath = window.location.origin + window.location.pathname;
-      window.location.replace(cleanPath + '?upd=' + Date.now());
+      window.location.replace(cleanPath);
     };
 
     if ('serviceWorker' in navigator) {
@@ -2274,7 +2281,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 238.0</div>
+          <div class="brand-sub" id="headerSub">Versión 239.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -4909,7 +4916,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 238.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 239.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -10514,8 +10521,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v238.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v238.0 · Error: sin espacio en almacenamiento'
+            ? `v239.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v239.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11063,7 +11070,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v238.0 · Foto verificada en memoria' : 'v238.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v239.0 · Foto verificada en memoria' : 'v239.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12207,7 +12214,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v238.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v239.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12453,7 +12460,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v238.0)</div>
+                <div class="note-label">Datos de la aplicación (v239.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
