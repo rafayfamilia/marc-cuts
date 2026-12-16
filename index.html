@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v235.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v237.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2224,15 +2224,37 @@
   </style>
   <link rel="manifest" href="./manifest.json" />
   <script>
+    window.forceAppUpdateNow = async function forceAppUpdateNow() {
+      try {
+        if (typeof caches !== 'undefined' && caches.keys) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k).catch(() => {})));
+        }
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+        }
+      } catch {}
+      const cleanPath = window.location.origin + window.location.pathname;
+      window.location.replace(cleanPath + '?upd=' + Date.now());
+    };
+
     if ('serviceWorker' in navigator) {
-      if (typeof caches !== 'undefined' && caches.keys) {
-        caches.keys().then((keys) => {
-          keys.forEach((k) => caches.delete(k).catch(() => {}));
-        }).catch(() => {});
-      }
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
+
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+        navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then((reg) => {
           if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && reg && typeof reg.update === 'function') {
+              reg.update().catch(() => {});
+            }
+          });
         }).catch(() => {});
       });
     }
@@ -2252,7 +2274,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 235.0</div>
+          <div class="brand-sub" id="headerSub">Versión 237.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -4887,7 +4909,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 235.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 237.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -10490,8 +10512,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v235.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v235.0 · Error: sin espacio en almacenamiento'
+            ? `v237.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v237.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11039,7 +11061,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v235.0 · Foto verificada en memoria' : 'v235.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v237.0 · Foto verificada en memoria' : 'v237.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12181,7 +12203,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v235.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v237.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12427,13 +12449,14 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Diagnóstico de almacenamiento (v235.0)</div>
-                <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px;">
+                <div class="note-label">Datos de la aplicación (v237.0)</div>
+                <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
                   <div>Clientes: <strong>${(state.clients || []).length}</strong></div>
                   <div>Citas totales: <strong>${(state.appointments || []).length}</strong></div>
                 </div>
+                <button type="button" class="sm primary" id="forceAppUpdateBtn" style="width:100%; min-height:40px; justify-content:center; font-weight:700;">🔄 Actualizar versión</button>
               </div>
 
               <div class="note-box">
@@ -13070,6 +13093,15 @@
             const activeBonosCount = (state.clients || []).filter((c) => c && c.bono && c.bono.active && getBonoRemaining(c) > 0).length;
             return { clientsCount, apptsCount, cutsCount, mediaCount, activeBonosCount };
           }
+
+          document.getElementById('forceAppUpdateBtn')?.addEventListener('click', async () => {
+            showToast('Buscando y aplicando última versión...');
+            if (typeof window.forceAppUpdateNow === 'function') {
+              await window.forceAppUpdateNow();
+            } else {
+              window.location.reload();
+            }
+          });
 
           document.getElementById('shareWaBackupBtn')?.addEventListener('click', () => {
             const st = getCurrentQuantifiedStats();
@@ -14469,7 +14501,10 @@
       } else {
         updateNoticesBadge();
         if (activeTab === 'notices') {
-          render();
+          if (window.location.search && window.location.search.includes('upd=')) {
+      try { window.history.replaceState({}, '', window.location.pathname); } catch {}
+    }
+    render();
         }
       }
     });
