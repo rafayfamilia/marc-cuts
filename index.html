@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v234.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v235.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2252,7 +2252,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 234.0</div>
+          <div class="brand-sub" id="headerSub">Versión 235.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -4293,7 +4293,7 @@
 
     function normalizeInstagramDmUrl(raw) {
       const handle = extractInstagramHandle(raw);
-      return handle ? `https://ig.me/m/${encodeURIComponent(handle)}` : 'https://www.instagram.com/direct/inbox/';
+      return handle ? `https://www.instagram.com/${encodeURIComponent(handle)}/` : 'https://www.instagram.com/direct/inbox/';
     }
 
     async function copyTextToClipboard(text) {
@@ -4409,11 +4409,11 @@
         </label>
         <div class="row">
           <button type="button" class="sm" id="copyIgDmOnlyBtn" style="flex:1;">📋 Copiar texto</button>
-          <button type="button" class="sm ig-dm-btn" id="sendIgDmNowBtn" style="flex:2; font-weight:700;">Copiar y abrir DM</button>
+          <a href="${escapeHtml(normalizeInstagramUrl(client.instagram))}" target="_blank" rel="noopener noreferrer" class="sm ig-dm-btn" id="sendIgDmNowBtn" style="flex:2; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Copiar y abrir Instagram ↗</a>
         </div>
         <div class="between" style="padding-top:2px;">
-          <span class="xs muted">¿No abre el chat directo?</span>
-          <a href="${escapeHtml(normalizeInstagramUrl(client.instagram))}" target="_blank" rel="noopener noreferrer" class="ig-profile-pill" style="min-height:28px; padding:3px 10px; font-size:12px;">Abrir perfil @${escapeHtml(handle)} ↗</a>
+          <span class="xs muted">¿Prefieres ir directo a mensajes?</span>
+          <a href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener noreferrer" class="ig-profile-pill" style="min-height:28px; padding:3px 10px; font-size:12px;">Bandeja DM ↗</a>
         </div>
       `);
 
@@ -4432,10 +4432,26 @@
         showToast(ok ? 'Mensaje copiado al portapapeles' : 'No se pudo copiar');
       });
 
-      document.getElementById('sendIgDmNowBtn')?.addEventListener('click', async () => {
+      document.getElementById('sendIgDmNowBtn')?.addEventListener('click', () => {
         const txt = taEl ? taEl.value.trim() : '';
-        closeModal();
-        await openInstagramDM(client.instagram, txt);
+        if (txt) {
+          copyTextToClipboard(txt)
+            .then((copied) => {
+              showToast(
+                copied
+                  ? `Texto copiado · Pulsa "Mensaje" en @${handle} y pega`
+                  : `Abriendo @${handle} en Instagram...`
+              );
+            })
+            .catch(() => {
+              showToast(`Abriendo @${handle} en Instagram...`);
+            });
+        } else {
+          showToast(`Abriendo @${handle} en Instagram...`);
+        }
+        setTimeout(() => {
+          closeModal();
+        }, 220);
       });
     }
 
@@ -4871,7 +4887,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 234.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 235.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -10474,8 +10490,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v234.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v234.0 · Error: sin espacio en almacenamiento'
+            ? `v235.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v235.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11023,7 +11039,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v234.0 · Foto verificada en memoria' : 'v234.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v235.0 · Foto verificada en memoria' : 'v235.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12165,7 +12181,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v234.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v235.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12411,7 +12427,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Diagnóstico de almacenamiento (v234.0)</div>
+                <div class="note-label">Diagnóstico de almacenamiento (v235.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
