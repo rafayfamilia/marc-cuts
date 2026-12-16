@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v244.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v246.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2281,7 +2281,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 244.0</div>
+          <div class="brand-sub" id="headerSub">Versión 246.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -5048,7 +5048,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 244.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 246.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -5734,18 +5734,39 @@
                   const hasIg = Boolean(extractInstagramHandle(client.instagram));
                   const timeLabel = a.isWalkIn ? 'Walk-in' : (a.time || '');
                   const headerTag = `${formatShortDate(a.date)}${timeLabel ? ' · ' + timeLabel : ''}`;
-                  const followMsg = `¡Hola ${(client.name || 'ey').split(/\s+/)[0]}! Soy Marc, ayer teníamos cita de ${a.service || 'corte'} y no pudimos vernos. ¿Quieres que busquemos otro hueco?`;
+                  const unpaidTemplates = buildClientMessageTemplates(client, { appt: a }).filter(
+                    (t) => t.id === 'saludo' || t.id === 'reclamar'
+                  );
+                  const defaultUnpaidTpl = unpaidTemplates.find((t) => t.id === 'reclamar') || unpaidTemplates[0];
+                  const currentUnpaidMsg = editedNoticeMessages.has(nKey)
+                    ? editedNoticeMessages.get(nKey)
+                    : defaultUnpaidTpl.text;
+                  const activeUnpaidTplIdx = unpaidTemplates.findIndex((t) => t.text === currentUnpaidMsg);
                   const expandedHtml = isExp
                     ? `<div class="notice-details-box" data-notice-details-box="true">
                          <div class="between" style="flex-wrap:nowrap; gap:8px;">
                            <span class="xs muted" style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(a.service || 'Corte')}</span>
                            <button type="button" class="notice-secondary-link" data-radar-open-client="${a.clientId}" style="color:#fbbf24;">👤 Ver ficha</button>
                          </div>
+                         <div class="row" style="gap:6px;" data-unpaid-tpl-row="${nKey}">
+                           ${unpaidTemplates
+                             .map(
+                               (tpl, idx) => `<button type="button" class="sm${idx === activeUnpaidTplIdx ? ' primary' : ''}" data-unpaid-tpl-key="${nKey}" data-unpaid-tpl-idx="${idx}" data-unpaid-tpl-text="${encodeURIComponent(tpl.text)}" aria-pressed="${idx === activeUnpaidTplIdx ? 'true' : 'false'}" style="min-height:32px; padding:5px 9px; font-size:12px;${idx === activeUnpaidTplIdx ? ' font-weight:800;' : ''}">${tpl.label}</button>`
+                             )
+                             .join('')}
+                         </div>
+                         <div class="msg-editable-wrap">
+                           <div class="between" style="flex-wrap:nowrap; gap:6px;">
+                             <span class="xs muted" style="font-weight:700;">✏️ Mensaje editable</span>
+                             ${editedNoticeMessages.has(nKey) && editedNoticeMessages.get(nKey) !== defaultUnpaidTpl.text ? `<button type="button" class="notice-secondary-link" data-reset-notice-msg="${nKey}" style="font-size:11.5px; padding:2px 6px; min-height:24px; color:#fbbf24;">↺ Restaurar</button>` : ''}
+                           </div>
+                           <textarea class="msg-editable-textarea" rows="3" data-notice-msg-input="${nKey}" data-default-msg="${encodeURIComponent(defaultUnpaidTpl.text)}" aria-label="Editar mensaje de aviso">${escapeHtml(currentUnpaidMsg)}</textarea>
+                         </div>
                          <div style="display:grid; grid-template-columns:${hasIg ? '1fr 1fr' : '1fr'}; gap:8px;">
-                           <button type="button" class="success sm" style="width:100%; min-height:36px; white-space:nowrap;" data-unpaid-wa-appt="${a.id}"><svg class="wa-official-icon" width="15" height="15" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#25D366"/><path fill="#FFFFFF" d="M23.1 19.3c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-1 .5-.3.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5z"/></svg> WhatsApp</button>
+                           <button type="button" class="success sm" style="width:100%; min-height:36px; font-weight:800; white-space:nowrap;" data-wa-client="${a.clientId}" data-wa-sugg-id="${nKey}" data-wa-msg="${encodeURIComponent(currentUnpaidMsg)}"><svg class="wa-official-icon" width="15" height="15" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#25D366"/><path fill="#FFFFFF" d="M23.1 19.3c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-1 .5-.3.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5z"/></svg> WhatsApp</button>
                            ${
                              hasIg
-                               ? `<button type="button" class="sm ig-dm-btn" style="width:100%; min-height:36px; white-space:nowrap;" data-unpaid-ig-appt="${a.id}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg><span>DM</span></button>`
+                               ? `<button type="button" class="sm ig-dm-btn" style="width:100%; min-height:36px; font-weight:800; white-space:nowrap;" data-ig-dm-client="${a.clientId}" data-ig-dm-sugg-id="${nKey}" data-ig-dm-msg="${encodeURIComponent(currentUnpaidMsg)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg><span>DM</span></button>`
                                : ''
                            }
                          </div>
@@ -6000,6 +6021,16 @@
           const key = ta.dataset.noticeMsgInput;
           if (!key) return;
           editedNoticeMessages.set(key, ta.value);
+          const chips = document.querySelectorAll(`[data-unpaid-tpl-key="${CSS.escape(key)}"]`);
+          if (chips.length) {
+            chips.forEach((chip) => {
+              const chipTxt = decodeURIComponent(chip.dataset.unpaidTplText || '');
+              const isSel = chipTxt === ta.value;
+              chip.classList.toggle('primary', isSel);
+              chip.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+              chip.style.fontWeight = isSel ? '800' : '';
+            });
+          }
           autoResize();
         });
       });
@@ -6043,23 +6074,25 @@
         });
       });
 
-      document.querySelectorAll('[data-unpaid-wa-appt]').forEach((btn) => {
+      document.querySelectorAll('[data-unpaid-tpl-key]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const appt = state.appointments.find((a) => a.id === btn.dataset.unpaidWaAppt);
-          if (!appt) return;
-          const cl = getClient(appt.clientId);
-          openWhatsAppComposerModal(cl, '', { defaultPreset: 'reclamar', appt });
-        });
-      });
-
-      document.querySelectorAll('[data-unpaid-ig-appt]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const appt = state.appointments.find((a) => a.id === btn.dataset.unpaidIgAppt);
-          if (!appt) return;
-          const cl = getClient(appt.clientId);
-          openInstagramDmComposerModal(cl, '', { defaultPreset: 'reclamar', appt });
+          const nKey = btn.dataset.unpaidTplKey;
+          const txt = decodeURIComponent(btn.dataset.unpaidTplText || '');
+          if (!nKey) return;
+          editedNoticeMessages.set(nKey, txt);
+          const ta = document.querySelector(`[data-notice-msg-input="${CSS.escape(nKey)}"]`);
+          if (ta) {
+            ta.value = txt;
+            ta.style.height = 'auto';
+            ta.style.height = `${Math.max(84, ta.scrollHeight + 2)}px`;
+          }
+          document.querySelectorAll(`[data-unpaid-tpl-key="${CSS.escape(nKey)}"]`).forEach((chip) => {
+            const isSel = chip === btn;
+            chip.classList.toggle('primary', isSel);
+            chip.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            chip.style.fontWeight = isSel ? '800' : '';
+          });
         });
       });
 
@@ -10689,8 +10722,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v244.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v244.0 · Error: sin espacio en almacenamiento'
+            ? `v246.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v246.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11238,7 +11271,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v244.0 · Foto verificada en memoria' : 'v244.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v246.0 · Foto verificada en memoria' : 'v246.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12386,7 +12419,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v244.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v246.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12632,7 +12665,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v244.0)</div>
+                <div class="note-label">Datos de la aplicación (v246.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
