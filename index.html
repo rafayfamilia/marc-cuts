@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v241.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v242.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2281,7 +2281,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 241.0</div>
+          <div class="brand-sub" id="headerSub">Versión 242.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -4431,8 +4431,13 @@
         return;
       }
       const templates = buildClientMessageTemplates(client, opts);
-      const presetMatch = opts.defaultPreset ? templates.find((t) => t.id === opts.defaultPreset) : null;
-      const startMsg = initialText || (presetMatch ? presetMatch.text : templates[0].text);
+      const presetIdx = opts.defaultPreset ? templates.findIndex((t) => t.id === opts.defaultPreset) : 0;
+      const initialActiveIdx = initialText
+        ? templates.findIndex((t) => t.text === initialText)
+        : presetIdx >= 0
+        ? presetIdx
+        : 0;
+      const startMsg = initialText || (initialActiveIdx >= 0 ? templates[initialActiveIdx].text : templates[0].text);
 
       openModal(`
         <div class="between">
@@ -4445,7 +4450,7 @@
         <div class="row" style="gap:6px;">
           ${templates
             .map(
-              (tpl, idx) => `<button type="button" class="sm" data-wa-tpl="${idx}">${tpl.label}</button>`
+              (tpl, idx) => `<button type="button" class="sm${idx === initialActiveIdx ? ' success' : ''}" data-wa-tpl="${idx}" aria-pressed="${idx === initialActiveIdx ? 'true' : 'false'}" style="${idx === initialActiveIdx ? 'font-weight:700;' : ''}">${tpl.label}</button>`
             )
             .join('')}
         </div>
@@ -4461,11 +4466,28 @@
 
       document.getElementById('closeWaComposerModalBtn')?.addEventListener('click', closeModal);
       const taEl = document.getElementById('waComposerTextarea');
-      document.querySelectorAll('[data-wa-tpl]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const tpl = templates[Number(btn.dataset.waTpl)];
-          if (tpl && taEl) taEl.value = tpl.text;
+      const waTplBtns = Array.from(document.querySelectorAll('[data-wa-tpl]'));
+      const syncWaActiveChip = (activeIdx) => {
+        waTplBtns.forEach((b, i) => {
+          const isSel = i === activeIdx;
+          b.classList.toggle('success', isSel);
+          b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+          b.style.fontWeight = isSel ? '700' : '';
         });
+      };
+      waTplBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.waTpl);
+          const tpl = templates[idx];
+          if (tpl && taEl) {
+            taEl.value = tpl.text;
+            syncWaActiveChip(idx);
+          }
+        });
+      });
+      taEl?.addEventListener('input', () => {
+        const matchIdx = templates.findIndex((t) => t.text === taEl.value);
+        syncWaActiveChip(matchIdx);
       });
 
       document.getElementById('copyWaOnlyBtn')?.addEventListener('click', async () => {
@@ -4489,8 +4511,13 @@
         return;
       }
       const templates = buildClientMessageTemplates(client, opts);
-      const presetMatch = opts.defaultPreset ? templates.find((t) => t.id === opts.defaultPreset) : null;
-      const startMsg = initialText || (presetMatch ? presetMatch.text : templates[0].text);
+      const presetIdx = opts.defaultPreset ? templates.findIndex((t) => t.id === opts.defaultPreset) : 0;
+      const initialActiveIdx = initialText
+        ? templates.findIndex((t) => t.text === initialText)
+        : presetIdx >= 0
+        ? presetIdx
+        : 0;
+      const startMsg = initialText || (initialActiveIdx >= 0 ? templates[initialActiveIdx].text : templates[0].text);
 
       openModal(`
         <div class="between">
@@ -4503,7 +4530,7 @@
         <div class="row" style="gap:6px;">
           ${templates
             .map(
-              (tpl, idx) => `<button type="button" class="sm" data-ig-tpl="${idx}">${tpl.label}</button>`
+              (tpl, idx) => `<button type="button" class="sm${idx === initialActiveIdx ? ' ig-dm-btn' : ''}" data-ig-tpl="${idx}" aria-pressed="${idx === initialActiveIdx ? 'true' : 'false'}" style="${idx === initialActiveIdx ? 'font-weight:700;' : ''}">${tpl.label}</button>`
             )
             .join('')}
         </div>
@@ -4523,11 +4550,28 @@
 
       document.getElementById('closeIgDmModalBtn')?.addEventListener('click', closeModal);
       const taEl = document.getElementById('igDmMessageTextarea');
-      document.querySelectorAll('[data-ig-tpl]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const tpl = templates[Number(btn.dataset.igTpl)];
-          if (tpl && taEl) taEl.value = tpl.text;
+      const igTplBtns = Array.from(document.querySelectorAll('[data-ig-tpl]'));
+      const syncIgActiveChip = (activeIdx) => {
+        igTplBtns.forEach((b, i) => {
+          const isSel = i === activeIdx;
+          b.classList.toggle('ig-dm-btn', isSel);
+          b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+          b.style.fontWeight = isSel ? '700' : '';
         });
+      };
+      igTplBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.igTpl);
+          const tpl = templates[idx];
+          if (tpl && taEl) {
+            taEl.value = tpl.text;
+            syncIgActiveChip(idx);
+          }
+        });
+      });
+      taEl?.addEventListener('input', () => {
+        const matchIdx = templates.findIndex((t) => t.text === taEl.value);
+        syncIgActiveChip(matchIdx);
       });
 
       document.getElementById('copyIgDmOnlyBtn')?.addEventListener('click', async () => {
@@ -4991,7 +5035,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 241.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 242.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -10617,8 +10661,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v241.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v241.0 · Error: sin espacio en almacenamiento'
+            ? `v242.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v242.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11166,7 +11210,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v241.0 · Foto verificada en memoria' : 'v241.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v242.0 · Foto verificada en memoria' : 'v242.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12314,7 +12358,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v241.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v242.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12560,7 +12604,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v241.0)</div>
+                <div class="note-label">Datos de la aplicación (v242.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
