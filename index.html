@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v242.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v244.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2281,7 +2281,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 242.0</div>
+          <div class="brand-sub" id="headerSub">Versión 244.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -4394,6 +4394,17 @@
       const appt = opts.appt || null;
       const serviceLabel = appt && appt.service ? String(appt.service) : 'corte';
       const pricePart = appt && Number(appt.price) > 0 ? ` (${Number(appt.price)}€)` : '';
+      let confirmText = `¡Hola ${firstName}! Soy Marc, te confirmo tu cita en la barbería. Te pido puntualidad por favor. ¡Nos vemos!`;
+      if (appt && appt.date && appt.time) {
+        const rel = getDayRelation(appt.date);
+        const dayLabel =
+          rel === 'today'
+            ? `hoy (${formatLongDate(appt.date)})`
+            : rel === 'tomorrow'
+            ? `mañana (${formatLongDate(appt.date)})`
+            : formatLongDate(appt.date);
+        confirmText = `¡Hola ${firstName}! Soy Marc, te confirmo tu cita de ${serviceLabel} para ${dayLabel} a las ${appt.time}. Te pido puntualidad por favor. ¡Nos vemos!`;
+      }
       return [
         {
           id: 'saludo',
@@ -4408,7 +4419,7 @@
         {
           id: 'confirmar',
           label: '✅ Confirmar cita',
-          text: `¡Hola ${firstName}! Soy Marc, te confirmo tu cita en la barbería. Te pido puntualidad por favor. ¡Nos vemos!`
+          text: confirmText
         },
         {
           id: 'bono',
@@ -4500,6 +4511,7 @@
         const txt = taEl ? taEl.value.trim() : '';
         closeModal();
         openWhatsApp(client.phone, txt);
+        if (typeof opts.onSent === 'function') opts.onSent(txt);
       });
     }
 
@@ -4597,6 +4609,7 @@
         } else {
           showToast(`Abriendo @${handle} en Instagram...`);
         }
+        if (typeof opts.onSent === 'function') opts.onSent(txt);
         setTimeout(() => {
           closeModal();
         }, 220);
@@ -5035,7 +5048,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 242.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 244.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -5812,13 +5825,13 @@
           <div class="card-header" style="margin-bottom:8px;">
             <div class="card-title">
               <span style="font-size:15px; line-height:1;">🔔</span>
-              <span>COPILOTO DE AVISOS (${suggestions.length})</span>
+              <span>PRÓXIMAS CITAS (${suggestions.length})</span>
             </div>
             <a href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener noreferrer" class="ig-profile-pill" style="min-height:28px; padding:3px 9px; font-size:11.5px;" title="Abrir bandeja de DMs de Instagram">📥 Bandeja DM</a>
           </div>
           ${
             suggestions.length === 0
-              ? `<div class="empty" style="padding:10px 6px;">Sin avisos pendientes ahora mismo.</div>`
+              ? `<div class="empty" style="padding:10px 6px;">Sin próximas citas pendientes ahora mismo.</div>`
               : `<div style="display:flex; flex-direction:column; gap:8px;">
                   ${suggestions
                     .map((s) => {
@@ -5863,7 +5876,6 @@
                               </div>
                             </div>
                             <div class="row" style="gap:8px; flex-shrink:0; flex-wrap:nowrap;">
-                              ${!isExp ? `<button type="button" class="sm" style="padding:6px 11px; min-height:36px; font-size:12.5px; font-weight:800; white-space:nowrap;" data-notice-expand-btn="${s.id}">💬 Avisar</button>` : ''}
                               <span class="expand-chevron-btn ${isExp ? 'is-open' : ''}" data-chevron-toggle="true" role="button" aria-label="${isExp ? 'Contraer' : 'Desplegar'}"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
                             </div>
                           </div>
@@ -8532,20 +8544,28 @@
           const appt = state.appointments.find((a) => a.id === btn.dataset.waAppt);
           if (!appt) return;
           const cl = getClient(appt.clientId);
-          const msg = buildWhatsAppMessage(appt.paid ? 'paid' : 'confirm', appt);
-          openWhatsApp(cl.phone, msg);
-          if (!appt.paid) markAppointmentWaReminded(appt.id);
+          openWhatsAppComposerModal(cl, '', {
+            defaultPreset: 'confirmar',
+            appt,
+            onSent: () => {
+              if (!appt.paid) markAppointmentWaReminded(appt.id);
+            }
+          });
         });
       });
 
       document.querySelectorAll('[data-ig-appt]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           const appt = state.appointments.find((a) => a.id === btn.dataset.igAppt);
           if (!appt) return;
           const cl = getClient(appt.clientId);
-          const msg = buildWhatsAppMessage(appt.paid ? 'paid' : 'confirm', appt);
-          await openInstagramDM(cl.instagram, msg);
-          if (!appt.paid) markAppointmentWaReminded(appt.id);
+          openInstagramDmComposerModal(cl, '', {
+            defaultPreset: 'confirmar',
+            appt,
+            onSent: () => {
+              if (!appt.paid) markAppointmentWaReminded(appt.id);
+            }
+          });
         });
       });
 
@@ -9066,20 +9086,28 @@
             const appt = state.appointments.find((a) => a.id === btn.dataset.waAppt);
             if (!appt) return;
             const cl = getClient(appt.clientId);
-            const msg = buildWhatsAppMessage(appt.paid ? 'paid' : 'confirm', appt);
-            openWhatsApp(cl.phone, msg);
-            if (!appt.paid) markAppointmentWaReminded(appt.id);
+            openWhatsAppComposerModal(cl, '', {
+              defaultPreset: 'confirmar',
+              appt,
+              onSent: () => {
+                if (!appt.paid) markAppointmentWaReminded(appt.id);
+              }
+            });
           });
         });
 
         popupBody.querySelectorAll('[data-ig-appt]').forEach((btn) => {
-          btn.addEventListener('click', async () => {
+          btn.addEventListener('click', () => {
             const appt = state.appointments.find((a) => a.id === btn.dataset.igAppt);
             if (!appt) return;
             const cl = getClient(appt.clientId);
-            const msg = buildWhatsAppMessage(appt.paid ? 'paid' : 'confirm', appt);
-            await openInstagramDM(cl.instagram, msg);
-            if (!appt.paid) markAppointmentWaReminded(appt.id);
+            openInstagramDmComposerModal(cl, '', {
+              defaultPreset: 'confirmar',
+              appt,
+              onSent: () => {
+                if (!appt.paid) markAppointmentWaReminded(appt.id);
+              }
+            });
           });
         });
 
@@ -10661,8 +10689,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v242.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v242.0 · Error: sin espacio en almacenamiento'
+            ? `v244.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v244.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11210,7 +11238,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v242.0 · Foto verificada en memoria' : 'v242.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v244.0 · Foto verificada en memoria' : 'v244.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12358,7 +12386,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v242.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v244.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12604,7 +12632,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v242.0)</div>
+                <div class="note-label">Datos de la aplicación (v244.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
