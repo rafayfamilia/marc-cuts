@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v247.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v248.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2281,7 +2281,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 247.0</div>
+          <div class="brand-sub" id="headerSub">Versión 248.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -5048,7 +5048,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 247.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 248.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -5429,7 +5429,7 @@
 
             <div class="note-box" style="display:flex; flex-direction:column; gap:8px;">
               <div class="between">
-                <span class="note-label" style="margin:0;">Destinatarios (${draftSelectedIds.size} seleccionados)</span>
+                <span class="note-label" id="promoSelectedCountLabel" style="margin:0;">Destinatarios (${draftSelectedIds.size} seleccionados)</span>
                 <div class="row" style="gap:6px;">
                   <button type="button" class="ghost sm" id="promoSelectNoneBtn" style="min-height:26px; padding:2px 7px; font-size:11px;">Limpiar</button>
                 </div>
@@ -5509,6 +5509,22 @@
             renderPromoSheet();
           });
 
+          const syncPromoRecipientsUI = () => {
+            const countLabel = document.getElementById('promoSelectedCountLabel');
+            if (countLabel) countLabel.textContent = `Destinatarios (${draftSelectedIds.size} seleccionados)`;
+            document.querySelectorAll('[data-promo-seg]').forEach((b) => {
+              b.classList.toggle('primary', b.dataset.promoSeg === draftSegment);
+            });
+            document.querySelectorAll('[data-promo-pick-cid]').forEach((cEl) => {
+              const isChecked = draftSelectedIds.has(cEl.dataset.promoPickCid);
+              cEl.checked = isChecked;
+              const rowLabel = cEl.closest('label');
+              if (rowLabel) {
+                rowLabel.style.borderColor = isChecked ? 'rgba(245,158,11,0.55)' : 'var(--border)';
+              }
+            });
+          };
+
           const rerenderPromoKeepScroll = (afterFn) => {
             const sheetEl = document.getElementById('modalSheet');
             const listEl = document.getElementById('promoRecipientsList');
@@ -5532,7 +5548,7 @@
               syncDraftInputs();
               draftSegment = btn.dataset.promoSeg;
               draftSelectedIds = new Set(computeSegmentIds(draftSegment));
-              rerenderPromoKeepScroll();
+              syncPromoRecipientsUI();
             });
           });
 
@@ -5540,7 +5556,7 @@
             syncDraftInputs();
             draftSegment = 'custom';
             draftSelectedIds.clear();
-            rerenderPromoKeepScroll();
+            syncPromoRecipientsUI();
           });
 
           document.getElementById('promoClientFilterInput')?.addEventListener('input', (e) => {
@@ -5562,7 +5578,7 @@
               const cid = chk.dataset.promoPickCid;
               if (chk.checked) draftSelectedIds.add(cid);
               else draftSelectedIds.delete(cid);
-              rerenderPromoKeepScroll();
+              syncPromoRecipientsUI();
             });
           });
 
@@ -10741,8 +10757,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v247.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v247.0 · Error: sin espacio en almacenamiento'
+            ? `v248.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v248.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11290,7 +11306,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v247.0 · Foto verificada en memoria' : 'v247.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v248.0 · Foto verificada en memoria' : 'v248.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12438,7 +12454,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v247.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v248.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12684,7 +12700,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v247.0)</div>
+                <div class="note-label">Datos de la aplicación (v248.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
