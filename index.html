@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v246.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v247.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2281,7 +2281,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 246.0</div>
+          <div class="brand-sub" id="headerSub">Versión 247.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -5048,7 +5048,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 246.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 247.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -5415,7 +5415,7 @@
               </label>
               <label class="form-full">
                 Gancho / oferta destacada
-                <input type="text" id="promoOfferInput" value="${escapeHtml(draftOffer)}" placeholder="Ej. Corte + Barba por 24€" />
+                <textarea id="promoOfferInput" rows="2" placeholder="Ej. Corte + Barba por 24€" style="min-height:60px; resize:vertical;">${escapeHtml(draftOffer)}</textarea>
               </label>
               <label class="form-full">
                 Válida hasta (fecha límite)
@@ -5438,7 +5438,7 @@
                 ${segButtons.map((sb) => `<button type="button" class="sm ${draftSegment === sb.key ? 'primary' : ''}" data-promo-seg="${sb.key}" style="min-height:30px; padding:4px 8px; font-size:11.5px;">${sb.label}</button>`).join('')}
               </div>
               <input type="search" class="search-input" id="promoClientFilterInput" placeholder="Filtrar cliente por nombre..." value="${escapeHtml(draftRecipientFilter)}" style="min-height:38px; font-size:14px;" />
-              <div style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
+              <div id="promoRecipientsList" style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
                 ${visibleClients.map((c) => {
                   const checked = draftSelectedIds.has(c.id);
                   const dSince = getClientDaysSinceLastVisit(c.id);
@@ -5509,12 +5509,30 @@
             renderPromoSheet();
           });
 
+          const rerenderPromoKeepScroll = (afterFn) => {
+            const sheetEl = document.getElementById('modalSheet');
+            const listEl = document.getElementById('promoRecipientsList');
+            const savedSheetScroll = sheetEl ? sheetEl.scrollTop : 0;
+            const savedListScroll = listEl ? listEl.scrollTop : 0;
+            renderPromoSheet();
+            const restore = () => {
+              const sEl = document.getElementById('modalSheet');
+              const lEl = document.getElementById('promoRecipientsList');
+              if (sEl) sEl.scrollTop = savedSheetScroll;
+              if (lEl) lEl.scrollTop = savedListScroll;
+            };
+            restore();
+            requestAnimationFrame(restore);
+            setTimeout(restore, 50);
+            if (typeof afterFn === 'function') afterFn();
+          };
+
           document.querySelectorAll('[data-promo-seg]').forEach((btn) => {
             btn.addEventListener('click', () => {
               syncDraftInputs();
               draftSegment = btn.dataset.promoSeg;
               draftSelectedIds = new Set(computeSegmentIds(draftSegment));
-              renderPromoSheet();
+              rerenderPromoKeepScroll();
             });
           });
 
@@ -5522,18 +5540,19 @@
             syncDraftInputs();
             draftSegment = 'custom';
             draftSelectedIds.clear();
-            renderPromoSheet();
+            rerenderPromoKeepScroll();
           });
 
           document.getElementById('promoClientFilterInput')?.addEventListener('input', (e) => {
             syncDraftInputs();
             draftRecipientFilter = e.target.value;
-            renderPromoSheet();
-            const inp = document.getElementById('promoClientFilterInput');
-            if (inp) {
-              inp.focus();
-              inp.setSelectionRange(draftRecipientFilter.length, draftRecipientFilter.length);
-            }
+            rerenderPromoKeepScroll(() => {
+              const inp = document.getElementById('promoClientFilterInput');
+              if (inp) {
+                inp.focus({ preventScroll: true });
+                inp.setSelectionRange(draftRecipientFilter.length, draftRecipientFilter.length);
+              }
+            });
           });
 
           document.querySelectorAll('[data-promo-pick-cid]').forEach((chk) => {
@@ -5543,7 +5562,7 @@
               const cid = chk.dataset.promoPickCid;
               if (chk.checked) draftSelectedIds.add(cid);
               else draftSelectedIds.delete(cid);
-              renderPromoSheet();
+              rerenderPromoKeepScroll();
             });
           });
 
@@ -10722,8 +10741,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v246.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v246.0 · Error: sin espacio en almacenamiento'
+            ? `v247.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v247.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11271,7 +11290,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v246.0 · Foto verificada en memoria' : 'v246.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v247.0 · Foto verificada en memoria' : 'v247.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12419,7 +12438,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v246.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v247.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12665,7 +12684,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v246.0)</div>
+                <div class="note-label">Datos de la aplicación (v247.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
