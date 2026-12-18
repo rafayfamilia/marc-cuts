@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v248.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v249.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2281,7 +2281,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 248.0</div>
+          <div class="brand-sub" id="headerSub">Versión 249.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -5048,7 +5048,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 248.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 249.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -10757,8 +10757,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v248.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v248.0 · Error: sin espacio en almacenamiento'
+            ? `v249.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v249.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11306,7 +11306,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v248.0 · Foto verificada en memoria' : 'v248.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v249.0 · Foto verificada en memoria' : 'v249.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12454,7 +12454,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v248.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v249.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12700,7 +12700,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v248.0)</div>
+                <div class="note-label">Datos de la aplicación (v249.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
@@ -14467,7 +14467,8 @@
     });
 
     document.getElementById('newApptBtn').addEventListener('click', () => {
-      openApptModal();
+      const prefillDate = (activeTab === 'agenda' && selectedDate) ? selectedDate : toDateStr(new Date());
+      openApptModal({ date: prefillDate });
     });
 
     document.getElementById('quickCutBtn').addEventListener('click', () => {
