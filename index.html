@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v252.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v253.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2299,7 +2299,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 252.0</div>
+          <div class="brand-sub" id="headerSub">Versión 253.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -3428,6 +3428,8 @@
     let selectedClientId = null;
     let expandedApptOptions = new Set();
     let highlightedApptId = null;
+    let pendingBirthFlashApptId = null;
+    let pendingBirthFlashToast = '';
     let expandedNoticeIds = new Set();
     let editedNoticeMessages = new Map();
     let clientHistoryExpanded = false;
@@ -5066,7 +5068,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 252.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 253.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -9036,6 +9038,29 @@
       }, 40);
     }
 
+    function triggerApptBirthFlash(apptId, toastMsg = '') {
+      if (!apptId) return;
+      highlightedApptId = apptId;
+      const cardEl = document.querySelector(`[data-toggle-appt-more="${apptId}"]`);
+      if (cardEl) {
+        cardEl.classList.remove('just-created');
+        // Force reflow so the CSS animation restarts cleanly from 0%
+        void cardEl.offsetWidth;
+        cardEl.classList.add('just-created');
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      if (toastMsg) {
+        showToast(toastMsg);
+      }
+      setTimeout(() => {
+        if (highlightedApptId === apptId) {
+          highlightedApptId = null;
+          const liveEl = document.querySelector(`[data-toggle-appt-more="${apptId}"]`);
+          if (liveEl) liveEl.classList.remove('just-created');
+        }
+      }, 2300);
+    }
+
     function closeModal() {
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
@@ -9050,6 +9075,15 @@
       sheet.style.paddingBottom = '';
       sheet.innerHTML = '';
       unlockBackgroundScrollForModal();
+      if (pendingBirthFlashApptId) {
+        const fid = pendingBirthFlashApptId;
+        const fmsg = pendingBirthFlashToast;
+        pendingBirthFlashApptId = null;
+        pendingBirthFlashToast = '';
+        requestAnimationFrame(() => {
+          triggerApptBirthFlash(fid, fmsg);
+        });
+      }
     }
 
     function renderWeekDayDetailModalContent(dateStr) {
@@ -10396,17 +10430,11 @@
         agendaView = 'day';
         monthPickedDate = null;
         weekDayDetailDate = null;
-        highlightedApptId = apptObj.id;
+        highlightedApptId = null;
+        pendingBirthFlashApptId = null;
+        pendingBirthFlashToast = '';
         expandedApptOptions.delete(apptObj.id);
         saveState();
-        const createdIdForFade = apptObj.id;
-        setTimeout(() => {
-          if (highlightedApptId === createdIdForFade) {
-            highlightedApptId = null;
-            const liveEl = document.querySelector(`[data-toggle-appt-more="${createdIdForFade}"]`);
-            if (liveEl) liveEl.classList.remove('just-created');
-          }
-        }, 2300);
         closeModal();
         render();
 
@@ -10420,10 +10448,15 @@
         const todayStr = toDateStr(new Date());
         const isPastDate = apptObj.date < todayStr;
         const moved = isEdit && (prevDate !== apptObj.date || prevTime !== apptObj.time);
+        const toastLabel = isEdit ? 'Cita actualizada' : 'Cita creada';
         if (!isPastDate && (!isEdit || moved)) {
+          pendingBirthFlashApptId = apptObj.id;
+          pendingBirthFlashToast = toastLabel;
           openWhatsAppModal(moved ? 'rescheduled' : 'created', apptObj);
         } else {
-          showToast(isEdit ? 'Cita actualizada' : 'Cita guardada');
+          requestAnimationFrame(() => {
+            triggerApptBirthFlash(apptObj.id, toastLabel);
+          });
         }
       }
 
@@ -10783,8 +10816,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v252.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v252.0 · Error: sin espacio en almacenamiento'
+            ? `v253.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v253.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11332,7 +11365,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v252.0 · Foto verificada en memoria' : 'v252.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v253.0 · Foto verificada en memoria' : 'v253.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12480,7 +12513,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v252.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v253.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12726,7 +12759,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v252.0)</div>
+                <div class="note-label">Datos de la aplicación (v253.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
