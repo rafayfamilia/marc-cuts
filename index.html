@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v251.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v252.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -514,39 +514,29 @@
 
     @keyframes apptBirthFlash {
       0% {
-        transform: scale(0.97);
-        border-color: #fbbf24;
-        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.8), 0 0 26px rgba(245, 158, 11, 0.55);
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.36), rgba(245, 158, 11, 0.14) 55%, var(--surface-2));
+        border-color: var(--border);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+        background: var(--surface-2);
       }
-      35% {
-        transform: scale(1.015);
+      28% {
         border-color: #fde68a;
-        box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.28), 0 0 32px rgba(245, 158, 11, 0.45);
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(245, 158, 11, 0.10) 55%, var(--surface-2));
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35), 0 0 28px rgba(245, 158, 11, 0.50);
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.34), rgba(245, 158, 11, 0.14) 60%, var(--surface-2));
       }
-      70% {
-        transform: scale(1);
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.42), 0 0 18px rgba(245, 158, 11, 0.25);
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.20), rgba(245, 158, 11, 0.06) 55%, var(--surface-2));
+      55% {
+        border-color: #fbbf24;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22), 0 0 18px rgba(245, 158, 11, 0.30);
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(245, 158, 11, 0.08) 60%, var(--surface-2));
       }
       100% {
-        transform: scale(1);
-        border-color: var(--accent);
-        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 8px 22px rgba(0, 0, 0, 0.36);
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.05) 55%, var(--surface-2));
+        border-color: var(--border);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+        background: var(--surface-2);
       }
     }
 
     .appt-card.just-created {
-      border-color: var(--accent);
-      border-left-width: 4px;
-      border-left-color: var(--accent);
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.05) 55%, var(--surface-2));
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 8px 22px rgba(0, 0, 0, 0.36);
-      animation: apptBirthFlash 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1;
-      transition: box-shadow 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+      animation: apptBirthFlash 2.2s ease-in-out 1 forwards;
     }
 
     .appt-card-details {
@@ -2309,7 +2299,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 251.0</div>
+          <div class="brand-sub" id="headerSub">Versión 252.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -5076,7 +5066,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 251.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 252.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -10416,7 +10406,7 @@
             const liveEl = document.querySelector(`[data-toggle-appt-more="${createdIdForFade}"]`);
             if (liveEl) liveEl.classList.remove('just-created');
           }
-        }, 2600);
+        }, 2300);
         closeModal();
         render();
 
@@ -10793,8 +10783,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v251.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v251.0 · Error: sin espacio en almacenamiento'
+            ? `v252.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v252.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11342,7 +11332,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v251.0 · Foto verificada en memoria' : 'v251.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v252.0 · Foto verificada en memoria' : 'v252.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12490,7 +12480,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v251.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v252.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12736,7 +12726,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v251.0)</div>
+                <div class="note-label">Datos de la aplicación (v252.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
