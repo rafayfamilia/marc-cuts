@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v253.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v255.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -506,10 +506,48 @@
       opacity: 0.78;
     }
 
+    .appt-card {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.22s ease, opacity 0.24s ease, filter 0.24s ease, background 0.22s ease;
+      transform-origin: center top;
+    }
+
+    @keyframes apptExpandPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.96) translateY(-6px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
     .appt-card[aria-expanded="true"] {
-      border-color: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.26);
       background: #1d242e;
-      opacity: 1;
+      opacity: 1 !important;
+      filter: none !important;
+      position: relative;
+      z-index: 6;
+      transform: scale(1.015);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(245, 158, 11, 0.28);
+    }
+
+    .appt-card[aria-expanded="true"] [data-appt-details-box] {
+      animation: apptExpandPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: top center;
+    }
+
+    #clientDetailCard {
+      animation: apptExpandPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: top center;
+    }
+
+    .agenda-schedule-list.has-expanded-appt .appt-card[aria-expanded="false"],
+    .agenda-schedule-list.has-expanded-appt .slot-gap {
+      filter: blur(2.5px);
+      opacity: 0.42;
+      transform: scale(0.985);
     }
 
     @keyframes apptBirthFlash {
@@ -2299,7 +2337,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 253.0</div>
+          <div class="brand-sub" id="headerSub">Versión 255.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -5068,7 +5106,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 253.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 255.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -5908,7 +5946,7 @@
           ${
             suggestions.length === 0
               ? `<div class="empty" style="padding:10px 6px;">Sin próximas citas pendientes ahora mismo.</div>`
-              : `<div style="display:flex; flex-direction:column; gap:8px;">
+              : `<div class="agenda-schedule-list ${items.some((it) => it.type === 'appt' && expandedApptOptions.has(it.appt.id)) ? 'has-expanded-appt' : ''}" style="display:flex; flex-direction:column; gap:8px;">
                   ${suggestions
                     .map((s) => {
                       const isExp = expandedNoticeIds.has(s.id);
@@ -8572,6 +8610,7 @@
           if (expandedApptOptions.has(id)) {
             expandedApptOptions.delete(id);
           } else {
+            expandedApptOptions.clear();
             expandedApptOptions.add(id);
           }
           render();
@@ -9146,6 +9185,7 @@
             if (expandedApptOptions.has(id)) {
               expandedApptOptions.delete(id);
             } else {
+              expandedApptOptions.clear();
               expandedApptOptions.add(id);
             }
             renderWeekDayDetailModalContent(dateStr);
@@ -10816,8 +10856,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v253.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v253.0 · Error: sin espacio en almacenamiento'
+            ? `v255.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v255.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11365,7 +11405,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v253.0 · Foto verificada en memoria' : 'v253.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v255.0 · Foto verificada en memoria' : 'v255.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12513,7 +12553,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v253.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v255.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12759,7 +12799,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v253.0)</div>
+                <div class="note-label">Datos de la aplicación (v255.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
