@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marc-cuts-shell-v255';
+const CACHE_NAME = 'marc-cuts-shell-v257';
 const SHELL_ASSETS = [
   './',
   './index.html',

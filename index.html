@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
-  <title>Marc Cuts v255.0 — Agenda y Clientes</title>
+  <title>Marc Cuts v257.0 — Agenda y Clientes</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -2337,7 +2337,7 @@
         </div>
         <div class="brand-text">
           <div class="brand-title">Marc Cuts</div>
-          <div class="brand-sub" id="headerSub">Versión 255.0</div>
+          <div class="brand-sub" id="headerSub">Versión 257.0</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -5106,7 +5106,7 @@
     function render() {
       updateNoticesBadge();
       const headerSubEl = document.getElementById('headerSub');
-      if (headerSubEl) headerSubEl.textContent = 'Versión 255.0';
+      if (headerSubEl) headerSubEl.textContent = 'Versión 257.0';
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -5946,7 +5946,7 @@
           ${
             suggestions.length === 0
               ? `<div class="empty" style="padding:10px 6px;">Sin próximas citas pendientes ahora mismo.</div>`
-              : `<div class="agenda-schedule-list ${items.some((it) => it.type === 'appt' && expandedApptOptions.has(it.appt.id)) ? 'has-expanded-appt' : ''}" style="display:flex; flex-direction:column; gap:8px;">
+              : `<div style="display:flex; flex-direction:column; gap:8px;">
                   ${suggestions
                     .map((s) => {
                       const isExp = expandedNoticeIds.has(s.id);
@@ -6502,8 +6502,8 @@
 
       const listHtml =
         items.length === 0
-          ? `<div class="empty">${isFutureOrToday ? 'No hay citas este día. Pulsa un hueco libre o <strong>+ Cita</strong>.' : 'No hubo citas registradas este día.'}</div>`
-          : `<div style="display:flex; flex-direction:column; gap:8px;">
+          ? (isFutureOrToday && !daySched.enabled ? '' : `<div class="empty">${isFutureOrToday ? 'No hay citas este día. Pulsa un hueco libre o <strong>+ Cita</strong>.' : 'No hubo citas registradas este día.'}</div>`)
+          : `<div class="agenda-schedule-list ${items.some((it) => it.type === 'appt' && expandedApptOptions.has(it.appt.id)) ? 'has-expanded-appt' : ''}" style="display:flex; flex-direction:column; gap:8px;">
               ${items
                 .map((it) => {
                   if (it.type === 'gap') {
@@ -10856,8 +10856,8 @@
         const ok = verifyClientPhotoPersisted(client.id);
         showToast(
           ok
-            ? `v255.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
-            : 'v255.0 · Error: sin espacio en almacenamiento'
+            ? `v257.0 · Foto guardada (${Math.round(compactUrl.length / 1024)} KB)`
+            : 'v257.0 · Error: sin espacio en almacenamiento'
         );
       } catch (err) {
         console.error('Error guardando foto de perfil:', err);
@@ -11405,7 +11405,7 @@
           galleryChoiceOpen = false;
           saveState();
           const ok = !getClientAvatarSrc(client) || verifyClientPhotoPersisted(client.id);
-          showToast(ok ? 'v255.0 · Foto verificada en memoria' : 'v255.0 · Error: foto no se pudo grabar');
+          showToast(ok ? 'v257.0 · Foto verificada en memoria' : 'v257.0 · Error: foto no se pudo grabar');
           render();
           renderFullEditSheet();
         });
@@ -12553,7 +12553,7 @@
 
           openSettingsModalView(`
             <div class="between">
-              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v255.0</span></div>
+              <div class="card-title">⚙️ AJUSTES · <span class="xs muted">v257.0</span></div>
               <button type="button" class="sm" id="closeSettingsBtn" aria-label="Cerrar ajustes" style="padding:6px 11px; min-height:34px; border-radius:9px; white-space:nowrap; flex-shrink:0;">✕ Cerrar</button>
             </div>
 
@@ -12799,7 +12799,7 @@
               </div>
 
               <div class="note-box">
-                <div class="note-label">Datos de la aplicación (v255.0)</div>
+                <div class="note-label">Datos de la aplicación (v257.0)</div>
                 <div class="xs muted" style="word-break:break-all; display:flex; flex-direction:column; gap:4px; margin-bottom:10px;">
                   <div>URL activa: <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong></div>
                   <div>Fotos guardadas: <strong>${Object.keys(localStorage).filter((k) => k.startsWith('mc_img_')).length}</strong></div>
